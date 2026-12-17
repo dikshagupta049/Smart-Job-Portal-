@@ -1,0 +1,402 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - SmartJobs</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #172554;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 { margin: 0; }
+
+        .logout-btn {
+            background: #dc2626;
+            color: white;
+            padding: 10px 18px;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .container { padding: 35px 7%; }
+
+        .analytics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+            margin: 25px 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-left: 5px solid #2563eb;
+        }
+
+        .stat-card h3 {
+            color: #64748b;
+            font-size: 15px;
+            margin: 0 0 12px;
+        }
+
+        .stat-card p {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .chart-box, .summary {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin: 25px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .chart-row {
+            display: grid;
+            grid-template-columns: 100px 1fr 35px;
+            gap: 12px;
+            align-items: center;
+            margin: 18px 0;
+        }
+
+        .bar-bg {
+            height: 14px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 100%;
+            width: 0;
+            border-radius: 20px;
+            transition: width 0.5s ease;
+        }
+
+        .pending { background: #f59e0b; }
+        .reviewed { background: #2563eb; }
+        .selected { background: #16a34a; }
+        .rejected { background: #dc2626; }
+
+        .applications {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .application-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .application-card h3 { color: #2563eb; }
+
+        .application-card p {
+            color: #475569;
+            overflow-wrap: anywhere;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+        }
+
+        .message { margin: 15px 0; color: #334155; }
+
+        @media(max-width: 600px) {
+            header { padding: 18px 5%; }
+            .container { padding: 25px 5%; }
+            .chart-row {
+                grid-template-columns: 80px 1fr 25px;
+                gap: 7px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>SmartJobs Admin</h2>
+    <a href="#" class="logout-btn" onclick="logout()">Logout</a>
+</header>
+
+<main class="container">
+
+    <h1>Admin Dashboard</h1>
+    <p>Manage students, jobs and applications.</p>
+
+    <h2>Portal Analytics</h2>
+
+    <section class="analytics">
+        <div class="stat-card">
+            <h3>Total Students</h3>
+            <p id="totalStudents">Loading...</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Jobs</h3>
+            <p id="totalJobs">Loading...</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Applications</h3>
+            <p id="totalApplications">Loading...</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Pending</h3>
+            <p id="pendingApplications">Loading...</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Selected</h3>
+            <p id="selectedApplications">Loading...</p>
+        </div>
+    </section>
+
+    <section class="chart-box">
+        <h2>Application Status Chart</h2>
+
+        <div class="chart-row">
+            <span>Pending</span>
+            <div class="bar-bg">
+                <div class="bar pending" id="pendingBar"></div>
+            </div>
+            <strong id="pendingCount">0</strong>
+        </div>
+
+        <div class="chart-row">
+            <span>Reviewed</span>
+            <div class="bar-bg">
+                <div class="bar reviewed" id="reviewedBar"></div>
+            </div>
+            <strong id="reviewedCount">0</strong>
+        </div>
+
+        <div class="chart-row">
+            <span>Selected</span>
+            <div class="bar-bg">
+                <div class="bar selected" id="selectedBar"></div>
+            </div>
+            <strong id="selectedCount">0</strong>
+        </div>
+
+        <div class="chart-row">
+            <span>Rejected</span>
+            <div class="bar-bg">
+                <div class="bar rejected" id="rejectedBar"></div>
+            </div>
+            <strong id="rejectedCount">0</strong>
+        </div>
+    </section>
+
+    <h2>All Applications</h2>
+
+    <p id="message" class="message">Loading applications...</p>
+
+    <div class="applications" id="applicationsList"></div>
+
+</main>
+
+<script>
+    const token = localStorage.getItem("token");
+    const user = JSON.parse(localStorage.getItem("user") || "null");
+
+    if (!token || user?.role !== "admin") {
+        window.location.href = "../login.html";
+    } else {
+        loadAnalytics();
+        loadApplications();
+    }
+
+    async function loadAnalytics() {
+        try {
+            const response = await fetch(
+                "http://localhost:5000/api/admin/analytics",
+                {
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Analytics loading failed");
+            }
+
+            document.getElementById("totalStudents").innerText = data.totalStudents;
+            document.getElementById("totalJobs").innerText = data.totalJobs;
+            document.getElementById("totalApplications").innerText = data.totalApplications;
+            document.getElementById("pendingApplications").innerText = data.pendingApplications;
+            document.getElementById("selectedApplications").innerText = data.selectedApplications;
+
+            updateBar("pending", data.pendingApplications, data.totalApplications);
+            updateBar("reviewed", data.reviewedApplications, data.totalApplications);
+            updateBar("selected", data.selectedApplications, data.totalApplications);
+            updateBar("rejected", data.rejectedApplications, data.totalApplications);
+
+        } catch (error) {
+            document.getElementById("totalStudents").innerText = "Error";
+            document.getElementById("message").innerText = error.message;
+        }
+    }
+
+    function updateBar(name, count, total) {
+        const percentage = total > 0 ? (count / total) * 100 : 0;
+
+        document.getElementById(name + "Bar").style.width = percentage + "%";
+        document.getElementById(name + "Count").innerText = count;
+    }
+
+    async function loadApplications() {
+        const list = document.getElementById("applicationsList");
+        const message = document.getElementById("message");
+
+        try {
+            const response = await fetch(
+                "http://localhost:5000/api/admin/applications",
+                {
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                }
+            );
+
+            const applications = await response.json();
+
+            if (!response.ok) {
+                throw new Error(applications.message || "Unable to load applications");
+            }
+
+            if (applications.length === 0) {
+                message.innerText = "No applications found.";
+                return;
+            }
+
+            message.innerText = "";
+
+            list.innerHTML = applications.map(app => {
+                const student = app.student;
+                const job = app.job;
+
+                return `
+                    <div class="application-card">
+                        <h3>${escapeHTML(job?.title || "Job unavailable")}</h3>
+
+                        <p><strong>Student:</strong>
+                        ${escapeHTML(student?.name || "Unavailable")}</p>
+
+                        <p><strong>Email:</strong>
+                        ${escapeHTML(student?.email || "Unavailable")}</p>
+
+                        <p><strong>Company:</strong>
+                        ${escapeHTML(job?.company || "Unavailable")}</p>
+
+                        <p><strong>Location:</strong>
+                        ${escapeHTML(job?.location || "Unavailable")}</p>
+
+                        <p><strong>Current Status:</strong>
+                        ${escapeHTML(app.status)}</p>
+
+                        <label>Update Status:</label>
+
+                        <select data-id="${escapeHTML(app._id)}"
+                                class="status-select">
+                            ${["Pending", "Reviewed", "Selected", "Rejected"].map(status =>
+                                `<option value="${status}" ${app.status === status ? "selected" : ""}>${status}</option>`
+                            ).join("")}
+                        </select>
+                    </div>
+                `;
+            }).join("");
+
+        } catch (error) {
+            message.innerText = error.message;
+        }
+    }
+
+    document.getElementById("applicationsList").addEventListener("change", async function(event) {
+        if (!event.target.classList.contains("status-select")) return;
+
+        const applicationId = event.target.dataset.id;
+        const newStatus = event.target.value;
+
+        try {
+            const response = await fetch(
+                `http://localhost:5000/api/admin/applications/${applicationId}/status`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Status update failed");
+            }
+
+            alert("Application status updated successfully!");
+
+            loadAnalytics();
+            loadApplications();
+
+        } catch (error) {
+            alert(error.message);
+            loadApplications();
+        }
+    });
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    function logout() {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        window.location.href = "../login.html";
+    }
+</script>
+
+</body>
+</html>

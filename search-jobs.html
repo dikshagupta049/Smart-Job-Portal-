@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Jobs - SmartJobs</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .jobs-container {
+            padding: 40px 7%;
+        }
+
+        .jobs-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin: 25px auto;
+            max-width: 650px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .search-box button {
+            padding: 14px 25px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .job-card {
+            background: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        }
+
+        .job-card h3 {
+            color: #2563eb;
+        }
+
+        .job-card p {
+            margin: 10px 0;
+            color: #475569;
+        }
+
+        .apply-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            margin-top: 10px;
+        }
+
+        .apply-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .apply-btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">Smart<span>Jobs</span></div>
+    <a href="dashboard.html">Dashboard</a>
+</header>
+
+<main class="jobs-container">
+
+    <div class="jobs-header">
+        <h1>Find Your Dream Job</h1>
+        <p>Explore the latest job opportunities.</p>
+    </div>
+
+    <div class="search-box">
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search job title or company..."
+        >
+
+        <button onclick="searchJobs()">Search</button>
+    </div>
+
+    <h2>Available Jobs</h2>
+
+    <div id="jobsList">
+        Loading jobs...
+    </div>
+
+</main>
+
+<script>
+    let allJobs = [];
+
+    // LOAD ALL JOBS
+    async function loadJobs() {
+        try {
+            const response = await fetch(
+                "http://localhost:5000/api/jobs"
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to load jobs");
+            }
+
+            allJobs = await response.json();
+            displayJobs(allJobs);
+
+        } catch (error) {
+            document.getElementById("jobsList").innerHTML =
+                "<p>Unable to load jobs. Please check backend.</p>";
+
+            console.error(error);
+        }
+    }
+
+    // DISPLAY JOBS
+    function displayJobs(jobs) {
+        const jobsList = document.getElementById("jobsList");
+
+        if (jobs.length === 0) {
+            jobsList.innerHTML =
+                "<p>No jobs available right now.</p>";
+            return;
+        }
+
+        jobsList.innerHTML = jobs.map(job => `
+            <div class="job-card">
+
+                <h3>${escapeHTML(job.title)}</h3>
+
+                <p>
+                    <b>Company:</b>
+                    ${escapeHTML(job.company)}
+                </p>
+
+                <p>
+                    <b>Location:</b>
+                    ${escapeHTML(job.location)}
+                </p>
+
+                <p>
+                    <b>Salary:</b>
+                    ${escapeHTML(job.salary || "Not specified")}
+                </p>
+
+                <p>${escapeHTML(job.description)}</p>
+
+                <p>
+                    <b>Job Type:</b>
+                    ${escapeHTML(job.jobType || "Full Time")}
+                </p>
+
+                <button
+                    class="apply-btn"
+                    data-job-id="${escapeHTML(job._id)}"
+                >
+                    Apply Now
+                </button>
+
+            </div>
+        `).join("");
+    }
+
+    // ESCAPE HTML
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    // APPLY FOR JOB
+    async function applyForJob(jobId, button) {
+
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+            alert("Please login first!");
+            window.location.href = "../login.html";
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Applying...";
+
+        try {
+            const response = await fetch(
+                `http://localhost:5000/api/applications/${encodeURIComponent(jobId)}`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${token}`,
+                        "Content-Type": "application/json"
+                    }
+                }
+            );
+
+            const data = await response.json();
+
+            if (response.ok) {
+                alert("Application submitted successfully!");
+                button.textContent = "Applied";
+            } else {
+                alert(data.message || "Application failed");
+                button.textContent = "Apply Now";
+                button.disabled = false;
+            }
+
+        } catch (error) {
+            alert("Server connection failed. Please try again.");
+
+            button.textContent = "Apply Now";
+            button.disabled = false;
+
+            console.error(error);
+        }
+    }
+
+    // APPLY BUTTON CLICK
+    document.getElementById("jobsList").addEventListener(
+        "click",
+        function(event) {
+            const button = event.target.closest(".apply-btn");
+
+            if (button) {
+                const jobId = button.dataset.jobId;
+                applyForJob(jobId, button);
+            }
+        }
+    );
+
+    // SEARCH JOBS
+    function searchJobs() {
+        const query = document.getElementById("searchInput")
+            .value.toLowerCase().trim();
+
+        const filteredJobs = allJobs.filter(job =>
+            (job.title || "").toLowerCase().includes(query) ||
+            (job.company || "").toLowerCase().includes(query) ||
+            (job.location || "").toLowerCase().includes(query)
+        );
+
+        displayJobs(filteredJobs);
+    }
+
+    // LOAD JOBS ON PAGE OPEN
+    loadJobs();
+
+</script>
+
+</body>
+</html>

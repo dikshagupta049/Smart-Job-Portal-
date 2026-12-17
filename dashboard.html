@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - SmartJobs</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .dashboard {
+            padding: 40px 7%;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #2563eb, #172554);
+            color: white;
+            padding: 35px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .dash-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        }
+
+        .dash-card h3 {
+            color: #2563eb;
+            margin-bottom: 12px;
+        }
+
+        .dash-card p {
+            color: #64748b;
+        }
+
+        .dashboard h2 {
+            margin: 30px 0 20px;
+            color: #172554;
+        }
+
+        .logout-btn {
+            float: right;
+            color: white;
+            text-decoration: none;
+            background: #dc2626;
+            padding: 10px 18px;
+            border-radius: 7px;
+        }
+
+        .applications-section {
+            margin-top: 35px;
+        }
+
+        .application-card {
+            background: white;
+            padding: 22px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            border-left: 5px solid #2563eb;
+        }
+
+        .application-card h3 {
+            color: #172554;
+            margin-bottom: 10px;
+        }
+
+        .application-card p {
+            color: #64748b;
+            margin: 7px 0;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 13px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .Pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .Reviewed {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .Selected {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .Rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        #applicationsList {
+            margin-top: 15px;
+        }
+
+        @media(max-width:700px) {
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">Smart<span>Jobs</span></div>
+    <a href="#" class="logout-btn" onclick="logout()">Logout</a>
+</header>
+
+<main class="dashboard">
+
+    <section class="welcome">
+        <h1>Welcome to Student Dashboard!</h1>
+        <p id="studentName">Hello, Student</p>
+        <p>Explore jobs and build your career with SmartJobs.</p>
+    </section>
+
+    <h2>My Dashboard</h2>
+
+    <section class="dashboard-cards">
+
+        <div class="dash-card">
+            <h3>My Profile</h3>
+            <p id="studentEmail">Email: Loading...</p>
+        </div>
+
+        <div class="dash-card">
+            <h3>Search Jobs</h3>
+            <p>Explore new job opportunities.</p>
+            <a href="search-jobs.html">Find Jobs</a>
+        </div>
+
+        <div class="dash-card">
+            <h3>My Applications</h3>
+            <p id="applicationCount">Loading applications...</p>
+        </div>
+
+    </section>
+
+    <section class="applications-section">
+        <h2>My Applications</h2>
+        <div id="applicationsList">
+            <p>Loading your applications...</p>
+        </div>
+    </section>
+
+</main>
+
+<script>
+    const user = JSON.parse(localStorage.getItem("user"));
+    const token = localStorage.getItem("token");
+
+    if (!token || !user) {
+        window.location.href = "../login.html";
+    } else {
+        document.getElementById("studentName").innerText =
+            "Hello, " + user.name;
+
+        document.getElementById("studentEmail").innerText =
+            "Email: " + user.email;
+
+        loadApplications();
+    }
+
+    async function loadApplications() {
+        const list = document.getElementById("applicationsList");
+        const count = document.getElementById("applicationCount");
+
+        try {
+            const response = await fetch(
+                "http://localhost:5000/api/applications/my-applications",
+                {
+                    method: "GET",
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                }
+            );
+
+            const applications = await response.json();
+
+            if (!response.ok) {
+                throw new Error(applications.message || "Unable to load applications");
+            }
+
+            count.innerText = "Total Applications: " + applications.length;
+
+            if (applications.length === 0) {
+                list.innerHTML = "<p>You have not applied for any jobs yet.</p>";
+                return;
+            }
+
+            list.innerHTML = applications.map(app => {
+                const job = app.job;
+
+                if (!job) {
+                    return `
+                        <div class="application-card">
+                            <p>Job details are no longer available.</p>
+                        </div>
+                    `;
+                }
+
+                const status = ["Pending", "Reviewed", "Selected", "Rejected"]
+                    .includes(app.status) ? app.status : "Pending";
+
+                return `
+                    <div class="application-card">
+                        <h3>${escapeHTML(job.title)}</h3>
+                        <p><strong>Company:</strong> ${escapeHTML(job.company)}</p>
+                        <p><strong>Location:</strong> ${escapeHTML(job.location)}</p>
+                        <p><strong>Applied On:</strong> ${new Date(app.createdAt).toLocaleDateString("en-IN")}</p>
+                        <span class="status ${status}">${status}</span>
+                    </div>
+                `;
+            }).join("");
+
+        } catch (error) {
+            count.innerText = "Applications unavailable";
+            list.innerHTML = "<p>" + escapeHTML(error.message) + "</p>";
+        }
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function(char) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            }[char];
+        });
+    }
+
+    function logout() {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        window.location.href = "../login.html";
+    }
+</script>
+
+</body>
+</html>

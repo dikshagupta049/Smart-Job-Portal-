@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Job Portal</title>
+
+
+    <link rel="stylesheet" href="frontend/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="logo">Smart<span>Jobs</span></div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="#jobs">Find Jobs</a>
+            <a href="#categories">Categories</a>
+            <a href="#about">About</a>
+        </nav>
+
+        <div class="nav-buttons">
+            <a href="login.html" class="login-btn">Login</a>
+            <a href="register.html" class="register-btn">Register</a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Find Your <span>Dream Job</span> Today</h1>
+
+            <p>
+                Discover thousands of job opportunities and
+                build your successful career with Smart Job Portal.
+            </p>
+
+            <div class="search-box">
+                <input type="text" id="jobSearch"
+                    placeholder="Search job title or skills...">
+
+                <input type="text" id="locationSearch"
+                    placeholder="Enter location">
+
+                <button onclick="searchJobs()">Search Jobs</button>
+            </div>
+
+            <p class="popular">
+                Popular: Web Developer, Java Developer, Python Developer
+            </p>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="categories" id="categories">
+        <h2>Explore Job Categories</h2>
+        <p>Find opportunities in your favourite field.</p>
+
+        <div class="category-container">
+            <div class="category-card">
+                <h3>💻</h3>
+                <h4>Web Development</h4>
+                <p>Frontend and Backend Jobs</p>
+            </div>
+
+            <div class="category-card">
+                <h3>📊</h3>
+                <h4>Data Science</h4>
+                <p>Data Analyst and ML Jobs</p>
+            </div>
+
+            <div class="category-card">
+                <h3>📱</h3>
+                <h4>App Development</h4>
+                <p>Android and iOS Jobs</p>
+            </div>
+
+            <div class="category-card">
+                <h3>☁️</h3>
+                <h4>Cloud Computing</h4>
+                <p>Cloud Engineer Jobs</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Jobs -->
+    <section class="jobs" id="jobs">
+        <h2>Featured Jobs</h2>
+        <p>Explore the latest job opportunities.</p>
+
+        <div class="job-container">
+
+            <div class="job-card">
+                <span class="job-type">Full Time</span>
+                <h3>Frontend Developer</h3>
+                <p>Tech Solutions Pvt. Ltd.</p>
+                <p>📍 Jaipur, India</p>
+                <p>💰 ₹3 - 5 LPA</p>
+                <a href="login.html" class="apply-btn">Apply Now</a>
+            </div>
+
+            <div class="job-card">
+                <span class="job-type">Full Time</span>
+                <h3>Java Developer</h3>
+                <p>Digital Technologies</p>
+                <p>📍 Remote</p>
+                <p>💰 ₹4 - 6 LPA</p>
+                <a href="login.html" class="apply-btn">Apply Now</a>
+            </div>
+
+            <div class="job-card">
+                <span class="job-type">Internship</span>
+                <h3>Web Developer Intern</h3>
+                <p>Creative Infotech</p>
+                <p>📍 Jaipur, India</p>
+                <p>💰 ₹10,000 / Month</p>
+                <a href="login.html" class="apply-btn">Apply Now</a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- About -->
+    <section class="about" id="about">
+        <h2>About Smart Job Portal</h2>
+        <p>
+            Smart Job Portal helps students and job seekers discover
+            career opportunities, connect with companies and apply
+            for suitable jobs through one platform.
+        </p>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <h3>SmartJobs</h3>
+        <p>Your Career, Our Priority.</p>
+        <p>© 2026 Smart Job Portal. All Rights Reserved.</p>
+    </footer>
+
+    <script src="frontend/js/script.js"></script>
+
+</body>
+</html>
